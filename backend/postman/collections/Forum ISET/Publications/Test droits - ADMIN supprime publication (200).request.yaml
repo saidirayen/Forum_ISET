@@ -1,0 +1,7 @@
+$kind: http-request
+description: Se connecter avec Login admin. La publication 5 (Atelier Git) n'a pas de commentaire. Retourne 200 avec {"message":"Publication supprimee"}.
+url: "{{baseUrl}}/api/publications/5"
+method: DELETE
+headers:
+  Content-Type: application/json
+order: 9000

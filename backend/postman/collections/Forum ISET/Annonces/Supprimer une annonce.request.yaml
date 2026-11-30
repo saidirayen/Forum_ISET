@@ -1,0 +1,7 @@
+$kind: http-request
+description: Reserve au role PROF et a l'auteur. Se connecter avec Login professeur. L'annonce 3 appartient a Donia. Retourne 200 avec message Annonce supprimee.
+url: "{{baseUrl}}/api/annonces/3"
+method: DELETE
+headers:
+  Content-Type: application/json
+order: 5000

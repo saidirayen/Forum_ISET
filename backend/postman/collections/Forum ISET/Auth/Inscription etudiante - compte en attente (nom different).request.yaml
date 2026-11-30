@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Matricule libre : le compte est EN_ATTENTE."
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nom": "Dupont",
+      "prenom": "Yasmine",
+      "matricule": "ISET26006",
+      "email": "yasmine@gmail.com",
+      "password": "Test@123"
+    }
+order: 5000

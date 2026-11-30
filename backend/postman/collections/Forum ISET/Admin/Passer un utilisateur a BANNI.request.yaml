@@ -1,0 +1,13 @@
+$kind: http-request
+description: "Rayen Saidi (id 2). Passage a BANNI : la connexion est refusee."
+url: "{{baseUrl}}/api/admin/users/2/statut"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "statut": "BANNI"
+    }
+order: 5000

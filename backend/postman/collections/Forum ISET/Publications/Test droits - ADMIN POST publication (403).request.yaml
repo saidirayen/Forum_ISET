@@ -1,0 +1,14 @@
+$kind: http-request
+description: Se connecter avec Login admin. Les ADMIN ne peuvent pas creer de publication. Retourne 403.
+url: "{{baseUrl}}/api/publications"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Tentative admin",
+      "contenu": "Un administrateur ne peut pas creer de publication."
+    }
+order: 6000

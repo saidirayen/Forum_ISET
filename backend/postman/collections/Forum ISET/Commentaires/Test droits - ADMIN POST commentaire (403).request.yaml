@@ -1,0 +1,13 @@
+$kind: http-request
+description: Se connecter avec Login admin. Seuls STUDENT et PROF peuvent commenter. Retourne 403.
+url: "{{baseUrl}}/api/publications/3/commentaires"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "contenu": "Un administrateur ne peut pas commenter."
+    }
+order: 4000

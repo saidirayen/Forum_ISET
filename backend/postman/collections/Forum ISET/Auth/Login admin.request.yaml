@@ -1,0 +1,14 @@
+$kind: http-request
+description: Connexion de l'administrateur. Retourne 200 avec accessToken, refreshToken, tokenType, expiresIn et user. Utiliser Authorization: Bearer avec l'access token pour les requetes GET du dossier Annonces.
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "admin@gmail.com",
+      "password": "Admin@123"
+    }
+order: 1000

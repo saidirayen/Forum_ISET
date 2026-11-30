@@ -1,0 +1,13 @@
+$kind: http-request
+description: "Rayen Saidi (id 2). Passage a ACTIF : la derniere connexion est remise a maintenant."
+url: "{{baseUrl}}/api/admin/users/2/statut"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "statut": "ACTIF"
+    }
+order: 3000

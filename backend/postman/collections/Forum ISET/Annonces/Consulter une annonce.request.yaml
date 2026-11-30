@@ -1,0 +1,7 @@
+$kind: http-request
+description: Accessible aux roles ADMIN, PROF et STUDENT. Se connecter avec Login admin, Login professeur ou Login etudiant. Retourne 200, ou 404 Annonce introuvable.
+url: "{{baseUrl}}/api/annonces/1"
+method: GET
+headers:
+  Content-Type: application/json
+order: 3000

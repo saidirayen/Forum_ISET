@@ -1,0 +1,15 @@
+$kind: http-request
+name: Test droits - ETUDIANT modifie publication d'un autre auteur (403)
+description: Se connecter avec Login etudiant (Rayen). La publication 1 appartient a Donia. Retourne 403 Action reservee a l'auteur.
+url: "{{baseUrl}}/api/publications/1"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Tentative etudiant",
+      "contenu": "Rayen ne peut pas modifier la publication de Donia."
+    }
+order: 7000

@@ -1,0 +1,7 @@
+$kind: http-request
+description: Le commentaire 3 a ete ecrit par Rayen. Retourne 200 avec {"message":"Commentaire supprime"}.
+url: "{{baseUrl}}/api/commentaires/3"
+method: DELETE
+headers:
+  Content-Type: application/json
+order: 3000

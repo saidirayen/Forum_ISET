@@ -1,0 +1,8 @@
+$kind: http-request
+name: Test droits - ETUDIANT supprime commentaire d'un autre auteur (403)
+description: Se connecter avec Login etudiant (Rayen). Le commentaire 4 appartient a Donia. Retourne 403 Action reservee a l'auteur.
+url: "{{baseUrl}}/api/commentaires/4"
+method: DELETE
+headers:
+  Content-Type: application/json
+order: 5000

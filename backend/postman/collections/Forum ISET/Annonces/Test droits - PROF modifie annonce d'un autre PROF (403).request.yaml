@@ -1,0 +1,14 @@
+$kind: http-request
+description: Se connecter avec donia@gmail.com / Test@123. L'annonce 2 appartient a mohamed@gmail.com. Retourne 403 Action reservee a l'auteur.
+url: "{{baseUrl}}/api/annonces/2"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Tentative autre auteur",
+      "contenu": "Donia ne peut pas modifier l'annonce de Mohamed."
+    }
+order: 7000

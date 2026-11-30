@@ -1,0 +1,14 @@
+$kind: http-request
+description: Se connecter avec Login etudiant (Rayen). Retourne 403.
+url: "{{baseUrl}}/api/annonces/2"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Tentative etudiant",
+      "contenu": "Un etudiant ne peut pas modifier une annonce."
+    }
+order: 12000

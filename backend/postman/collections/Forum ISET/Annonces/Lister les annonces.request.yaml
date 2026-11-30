@@ -1,0 +1,7 @@
+$kind: http-request
+description: Accessible aux roles ADMIN, PROF et STUDENT. Se connecter avec Login admin, Login professeur ou Login etudiant. Retourne 200.
+url: "{{baseUrl}}/api/annonces"
+method: GET
+headers:
+  Content-Type: application/json
+order: 2000

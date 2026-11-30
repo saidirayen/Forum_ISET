@@ -1,0 +1,7 @@
+$kind: http-request
+description: "Publication 1 : Cours Spring Boot (Donia Hichri)."
+url: "{{baseUrl}}/api/publications/1"
+method: GET
+headers:
+  Content-Type: application/json
+order: 3000

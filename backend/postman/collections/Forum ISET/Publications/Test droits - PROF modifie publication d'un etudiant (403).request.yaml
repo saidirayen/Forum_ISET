@@ -1,0 +1,14 @@
+$kind: http-request
+description: Se connecter avec Login professeur (Donia). La publication 4 appartient a Rayen. Retourne 403 Action reservee a l'auteur.
+url: "{{baseUrl}}/api/publications/4"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Tentative professeur",
+      "contenu": "Donia ne peut pas modifier la publication de Rayen."
+    }
+order: 8000

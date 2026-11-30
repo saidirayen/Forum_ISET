@@ -1,0 +1,14 @@
+$kind: http-request
+description: "Modification reservee a l'auteur. La publication 1 appartient a Donia : se connecter avec Login professeur. Retourne 200. Un autre utilisateur recoit 403 Action reservee a l'auteur (voir les tests de droits)."
+url: "{{baseUrl}}/api/publications/1"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Cours Spring Boot - mise a jour",
+      "contenu": "Contenu mis a jour par l'auteur."
+    }
+order: 4000

@@ -1,0 +1,7 @@
+$kind: http-request
+description: Révoque le refresh token fourni dans le corps et nettoie le contexte de sécurité côté serveur.
+url: "{{baseUrl}}/api/auth/logout"
+method: POST
+headers:
+  Content-Type: application/json
+order: 8000

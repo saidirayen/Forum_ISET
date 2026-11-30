@@ -1,0 +1,7 @@
+$kind: http-request
+description: Se connecter avec Login admin. Le commentaire 2 appartient a Amine mais un ADMIN peut le supprimer. Retourne 200 avec {"message":"Commentaire supprime"}.
+url: "{{baseUrl}}/api/commentaires/2"
+method: DELETE
+headers:
+  Content-Type: application/json
+order: 6000

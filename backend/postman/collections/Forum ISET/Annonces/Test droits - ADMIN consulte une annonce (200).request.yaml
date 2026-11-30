@@ -1,0 +1,7 @@
+$kind: http-request
+description: Se connecter avec Login admin. L'annonce 2 est conservee comme cible stable. Retourne 200.
+url: "{{baseUrl}}/api/annonces/2"
+method: GET
+headers:
+  Content-Type: application/json
+order: 9000

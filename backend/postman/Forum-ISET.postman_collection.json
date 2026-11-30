@@ -1,0 +1,2711 @@
+{
+  "info": {
+    "_postman_id": "b3c6f9a2-1d4e-4c7b-9a8f-2e5d6c7b8a90",
+    "name": "Forum ISET",
+    "description": "Collection complète du projet Forum ISET (backend Spring Boot sur http://localhost:8081, frontend Expo sur http://localhost:8082). Chaque opération sensible est précédée de son login : les requêtes protégées utilisent Authorization: Bearer avec l'access token renvoyé par /api/auth/login ; le renouvellement se fait avec /api/auth/refresh. Comptes : admin@gmail.com/Admin@123 (ADMIN), donia@gmail.com/Test@123 (PROF), rayensaidi@gmail.com/Test@123 (STUDENT). Couverture : authentification JWT, profil, administration (statistiques, création de professeurs, gestion des comptes hors ADMIN, CRUD des matricules, désactivation des comptes inactifs), publications, commentaires et annonces. Inscription : tout matricule saisi est accepté (créé s'il n'existe pas) => compte EN_ATTENTE avec message d'attente ; seul un matricule déjà utilisé est refusé.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "description": "Adresse du backend Spring Boot."
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@gmail.com",
+      "description": "Compte ADMIN de démonstration (mot de passe Admin@123)."
+    },
+    {
+      "key": "profEmail",
+      "value": "donia@gmail.com",
+      "description": "Compte PROF de démonstration (mot de passe Test@123)."
+    },
+    {
+      "key": "studentEmail",
+      "value": "rayensaidi@gmail.com",
+      "description": "Compte STUDENT de démonstration (mot de passe Test@123)."
+    },
+    {
+      "key": "publicationId",
+      "value": "1",
+      "description": "Publication de Donia utilisée pour les tests de lecture/modification/suppression."
+    },
+    {
+      "key": "publicationAvecCommentaires",
+      "value": "3",
+      "description": "Publication de démonstration portant des commentaires : 3 dans la base actuelle, 2 après initialisation vierge."
+    },
+    {
+      "key": "publicationAutreId",
+      "value": "4",
+      "description": "Publication d'un autre auteur (Rayen) pour les tests de refus 403."
+    },
+    {
+      "key": "publicationAdminId",
+      "value": "5",
+      "description": "Publication supprimable par un administrateur (test 200)."
+    },
+    {
+      "key": "commentaireId",
+      "value": "3",
+      "description": "Commentaire dont l'auteur est le professeur de démonstration."
+    },
+    {
+      "key": "commentaireAutreId",
+      "value": "4",
+      "description": "Commentaire d'un autre auteur pour le test de refus 403."
+    },
+    {
+      "key": "commentaireAdminId",
+      "value": "2",
+      "description": "Commentaire supprimable par un administrateur (test 200)."
+    },
+    {
+      "key": "annonceId",
+      "value": "3",
+      "description": "Annonce de Donia utilisée pour les tests de modification/suppression."
+    },
+    {
+      "key": "annonceAutreId",
+      "value": "2",
+      "description": "Annonce d'un autre professeur (Mohamed) pour les tests de refus 403."
+    },
+    {
+      "key": "userIdCible",
+      "value": "2",
+      "description": "Utilisateur cible des changements de statut et de suppression par l'administrateur."
+    },
+    {
+      "key": "matriculeId",
+      "value": "21"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentification",
+      "item": [
+        {
+          "name": "Connexion administrateur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Connexion avec admin@gmail.com / Admin@123. Retourne les jetons JWT : utilisez Authorization: Bearer avec l'access token pour les requêtes suivantes."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"fullName\": \"Admin\",\n  \"email\": \"admin@gmail.com\",\n  \"role\": \"ADMIN\",\n  \"matricule\": null,\n  \"statut\": \"ACTIF\",\n  \"derniereConnexion\": \"2026-11-18T09:12:34.123456\"\n}"
+            },
+            {
+              "name": "Identifiants incorrects",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Email ou mot de passe incorrect\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Connexion professeur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{profEmail}}\",\n  \"password\": \"Test@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Connexion avec donia@gmail.com / Test@123 (rôle PROF)."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 6,\n  \"fullName\": \"Donia Hichri\",\n  \"email\": \"donia@gmail.com\",\n  \"role\": \"PROF\",\n  \"matricule\": null,\n  \"statut\": \"ACTIF\",\n  \"derniereConnexion\": \"2026-11-18T08:40:02.123456\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Connexion étudiant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"Test@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Connexion avec rayensaidi@gmail.com / Test@123 (rôle STUDENT)."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"fullName\": \"Rayen Saidi\",\n  \"email\": \"rayensaidi@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26001\",\n  \"statut\": \"ACTIF\",\n  \"derniereConnexion\": \"2026-11-18T10:05:11.123456\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Inscription étudiante – compte actif",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Gharbi\",\n  \"prenom\": \"Sami\",\n  \"matricule\": \"ISET26005\",\n  \"email\": \"sami@gmail.com\",\n  \"password\": \"Test@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Inscription avec un matricule libre : le compte est créé au statut EN_ATTENTE. Le frontend revient au login avec « Compte créé. En attente d’autorisation de l’administrateur. »."
+          },
+          "response": [
+            {
+              "name": "Compte en attente",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 8,\n  \"fullName\": \"Sami Gharbi\",\n  \"email\": \"sami@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26005\",\n  \"statut\": \"EN_ATTENTE\",\n  \"derniereConnexion\": null\n}"
+            },
+            {
+              "name": "Matricule déjà utilisé",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Matricule déjà utilisé\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Inscription étudiante – email libre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Mejri\",\n  \"prenom\": \"Yasmine\",\n  \"matricule\": \"ISET26006\",\n  \"email\": \"autre@gmail.com\",\n  \"password\": \"Test@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Aucun contrôle de correspondance : l'email saisi est accepté même s'il diffère de celui enregistré sur le matricule."
+          },
+          "response": [
+            {
+              "name": "Compte en attente",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 9,\n  \"fullName\": \"Yasmine Mejri\",\n  \"email\": \"autre@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26006\",\n  \"statut\": \"EN_ATTENTE\",\n  \"derniereConnexion\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Inscription étudiante – matricule absent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Inconnu\",\n  \"prenom\": \"Karim\",\n  \"matricule\": \"ISET99999\",\n  \"email\": \"karim@gmail.com\",\n  \"password\": \"Test@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Le matricule n'existe pas encore : il est créé automatiquement et le compte est EN_ATTENTE."
+          },
+          "response": [
+            {
+              "name": "Compte en attente",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 10,\n  \"fullName\": \"Karim Inconnu\",\n  \"email\": \"karim@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET99999\",\n  \"statut\": \"EN_ATTENTE\",\n  \"derniereConnexion\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Modifier mon profil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Saidi\",\n  \"prenom\": \"Rayen\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "profile"
+              ]
+            },
+            "description": "Modifie le nom et le prénom de l'utilisateur connecté."
+          },
+          "response": [
+            {
+              "name": "Profil modifié",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"fullName\": \"Rayen Saidi\",\n  \"email\": \"rayensaidi@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26001\",\n  \"statut\": \"ACTIF\",\n  \"derniereConnexion\": \"2026-11-25T10:00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Changer le mot de passe",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"Test@123\",\n  \"newPassword\": \"Nouveau@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "password"
+              ]
+            },
+            "description": "Modifie le mot de passe de l'utilisateur connecté après vérification de l'ancien."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Mot de passe modifié\"\n}"
+            },
+            {
+              "name": "Ancien mot de passe incorrect",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Ancien mot de passe incorrect\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Déconnexion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Révoque le refresh token fourni dans le corps et nettoie le contexte de sécurité côté serveur."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Déconnecté\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Supprimer son compte",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"Nouveau@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "account"
+              ]
+            },
+            "description": "Supprime définitivement le compte connecté ainsi que ses publications et commentaires. Le compte ADMIN ne peut pas être supprimé ici."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Compte supprimé\"\n}"
+            },
+            {
+              "name": "Compte administrateur",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Un administrateur ne peut pas supprimer son propre compte\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Administration",
+      "item": [
+        {
+          "name": "Consulter les statistiques du tableau de bord",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/statistiques",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "statistiques"
+              ]
+            },
+            "description": "Réservé à l'ADMIN. Fournit les KPI et les séries mensuelles utilisés par le tableau de bord Chart.js."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"utilisateurs\": 6,\n  \"etudiants\": 4,\n  \"professeurs\": 2,\n  \"comptesActifs\": 4,\n  \"comptesEnAttente\": 0,\n  \"publications\": 6,\n  \"commentaires\": 4,\n  \"annonces\": 3,\n  \"publicationsParMois\": [\n    {\n      \"mois\": \"2026-06\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-07\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-08\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-09\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-10\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-11\",\n      \"nombre\": 6\n    }\n  ],\n  \"commentairesParMois\": [\n    {\n      \"mois\": \"2026-06\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-07\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-08\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-09\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-10\",\n      \"nombre\": 0\n    },\n    {\n      \"mois\": \"2026-11\",\n      \"nombre\": 4\n    }\n  ]\n}"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Créer un professeur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nouveau Prof\",\n  \"email\": \"nouveau.prof@gmail.com\",\n  \"password\": \"Test@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/profs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "profs"
+              ]
+            },
+            "description": "Réservé à l'ADMIN. Crée un compte professeur actif sans matricule."
+          },
+          "response": [
+            {
+              "name": "Créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 6,\n  \"fullName\": \"Donia Hichri\",\n  \"email\": \"donia@gmail.com\",\n  \"role\": \"PROF\",\n  \"matricule\": null,\n  \"statut\": \"ACTIF\",\n  \"derniereConnexion\": \"2026-11-18T08:40:02.123456\"\n}"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Lister les utilisateurs en attente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?statut=EN_ATTENTE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "EN_ATTENTE"
+                }
+              ]
+            },
+            "description": "Réservé à l'ADMIN. Renvoie les comptes en attente ; le compte administrateur est exclu de toutes les listes."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 9,\n    \"fullName\": \"Yasmine Dupont\",\n    \"email\": \"yasmine@gmail.com\",\n    \"role\": \"STUDENT\",\n    \"matricule\": \"ISET26006\",\n    \"statut\": \"EN_ATTENTE\",\n    \"derniereConnexion\": null\n  },\n  {\n    \"id\": 10,\n    \"fullName\": \"Karim Inconnu\",\n    \"email\": \"karim@gmail.com\",\n    \"role\": \"STUDENT\",\n    \"matricule\": null,\n    \"statut\": \"EN_ATTENTE\",\n    \"derniereConnexion\": null\n  }\n]"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Passer un utilisateur à ACTIF",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userIdCible}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userIdCible}}",
+                "statut"
+              ]
+            },
+            "description": "Réservé à l'ADMIN. Valide un compte en attente. L'administrateur ne peut pas modifier son propre statut."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 9,\n  \"fullName\": \"Yasmine Dupont\",\n  \"email\": \"yasmine@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26006\",\n  \"statut\": \"ACTIF\",\n  \"derniereConnexion\": null\n}"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Passer un utilisateur à INACTIF",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"INACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userIdCible}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userIdCible}}",
+                "statut"
+              ]
+            },
+            "description": "Réservé à l'ADMIN. Désactive temporairement un compte. Un compte INACTIF peut se reconnecter ; la connexion le repasse automatiquement à ACTIF et met à jour sa dernière connexion."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"fullName\": \"Rayen Saidi\",\n  \"email\": \"rayensaidi@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26001\",\n  \"statut\": \"INACTIF\",\n  \"derniereConnexion\": \"2026-11-18T10:05:11.123456\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Passer un utilisateur à BANNI",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"BANNI\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userIdCible}}/statut",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userIdCible}}",
+                "statut"
+              ]
+            },
+            "description": "Réservé à l'ADMIN. Interdit l'accès au forum à un utilisateur. Un compte BANNI ne peut pas se connecter."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"fullName\": \"Rayen Saidi\",\n  \"email\": \"rayensaidi@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26001\",\n  \"statut\": \"BANNI\",\n  \"derniereConnexion\": \"2026-11-18T10:05:11.123456\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Supprimer un utilisateur",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userIdCible}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userIdCible}}"
+              ]
+            },
+            "description": "Réservé à l'ADMIN. Supprime un compte étudiant ou professeur avec ses contenus. L'administrateur ne peut pas supprimer son propre compte."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Compte supprimé\"\n}"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Lister les matricules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/matricules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "matricules"
+              ]
+            },
+            "description": "Liste tous les matricules (id, numero, email, utilise)."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"numero\": \"ISET26001\",\n    \"email\": \"rayensaidi@gmail.com\",\n    \"utilise\": true\n  },\n  {\n    \"id\": 5,\n    \"numero\": \"ISET26005\",\n    \"email\": \"sami@gmail.com\",\n    \"utilise\": false\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Ajouter un matricule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"ISET26021\",\n  \"email\": \"nouveau@gmail.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/matricules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "matricules"
+              ]
+            },
+            "description": "Ajoute un matricule (numero, email)."
+          },
+          "response": [
+            {
+              "name": "Créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 21,\n  \"numero\": \"ISET26021\",\n  \"email\": \"nouveau@gmail.com\",\n  \"utilise\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Modifier un matricule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"ISET26021\",\n  \"email\": \"modifie@gmail.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/matricules/{{matriculeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "matricules",
+                "{{matriculeId}}"
+              ]
+            },
+            "description": "Modifie numero/email d'un matricule."
+          },
+          "response": [
+            {
+              "name": "Modifié",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 21,\n  \"numero\": \"ISET26021\",\n  \"email\": \"modifie@gmail.com\",\n  \"utilise\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Supprimer un matricule",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/matricules/{{matriculeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "matricules",
+                "{{matriculeId}}"
+              ]
+            },
+            "description": "Supprime un matricule non utilisé."
+          },
+          "response": [
+            {
+              "name": "Supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Matricule supprimé\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Modifier nom/prénom d'un utilisateur",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"NouveauNom\",\n  \"prenom\": \"NouveauPrenom\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userId}}/profil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userId}}",
+                "profil"
+              ]
+            },
+            "description": "Permet à l'admin de modifier le nom et prénom d'un utilisateur non-admin."
+          },
+          "response": [
+            {
+              "name": "Profil modifié",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"fullName\": \"NouveauPrenom NouveauNom\",\n  \"email\": \"rayensaidi@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26001\",\n  \"statut\": \"ACTIF\",\n  \"derniereConnexion\": \"2026-11-25T10:00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Passer les comptes inactifs au statut INACTIF",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/inactifs/desactiver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "inactifs",
+                "desactiver"
+              ]
+            },
+            "description": "Réservé à l'ADMIN. Désactive les comptes étudiants et professeurs sans connexion depuis le nombre de jours indiqué."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"1 compte(s) inactif(s) désactivé(s)\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Publications",
+      "item": [
+        {
+          "name": "Créer une publication",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Nouvelle publication\",\n  \"contenu\": \"Contenu de la publication redige par un etudiant.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/publications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications"
+              ]
+            },
+            "description": "Réservé à un étudiant ou un professeur connecté."
+          },
+          "response": [
+            {
+              "name": "Créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"titre\": \"Cours Spring Boot\",\n  \"contenu\": \"Introduction à Spring Boot : configuration, injection de dépendances et premiers contrôleurs REST.\",\n  \"datePublication\": \"2026-11-12T09:00:00\",\n  \"auteurId\": 6,\n  \"auteurNom\": \"Donia Hichri\",\n  \"auteurRole\": \"PROF\",\n  \"nombreCommentaires\": 2\n}"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Lister les publications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/publications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications"
+              ]
+            },
+            "description": "Publications de toute la communauté, triées de la plus récente à la plus ancienne. Chaque publication contient son nombre de commentaires."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 4,\n    \"titre\": \"Résumé sécurité\",\n    \"contenu\": \"Résumé du cours sur Spring Security : authentification JWT, BCrypt et contrôle des rôles.\",\n    \"datePublication\": \"2026-11-15T09:00:00\",\n    \"auteurId\": 2,\n    \"auteurNom\": \"Rayen Saidi\",\n    \"auteurRole\": \"STUDENT\",\n    \"nombreCommentaires\": 0\n  },\n  {\n    \"id\": 2,\n    \"titre\": \"Annonce examen\",\n    \"contenu\": \"L'examen de SOA aura lieu prochainement. La date exacte sera publiée cette semaine.\",\n    \"datePublication\": \"2026-11-14T09:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\",\n    \"nombreCommentaires\": 2\n  },\n  {\n    \"id\": 1,\n    \"titre\": \"Cours Spring Boot\",\n    \"contenu\": \"Introduction à Spring Boot : configuration, injection de dépendances et premiers contrôleurs REST.\",\n    \"datePublication\": \"2026-11-12T09:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\",\n    \"nombreCommentaires\": 2\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Lister mes publications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/mes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "mes"
+              ]
+            },
+            "description": "Renvoie uniquement les publications dont l’auteur est l’utilisateur connecté. Alimente l’onglet « Mes publications »."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"titre\": \"Cours Spring Boot\",\n    \"contenu\": \"Introduction à Spring Boot : configuration, injection de dépendances et premiers contrôleurs REST.\",\n    \"datePublication\": \"2026-11-12T09:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\",\n    \"nombreCommentaires\": 2\n  },\n  {\n    \"id\": 2,\n    \"titre\": \"Annonce examen\",\n    \"contenu\": \"L'examen de SOA aura lieu prochainement. La date exacte sera publiée cette semaine.\",\n    \"datePublication\": \"2026-11-14T09:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\",\n    \"nombreCommentaires\": 2\n  }\n]"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Consulter une publication",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationId}}"
+              ]
+            },
+            "description": "Renvoie une publication avec son compteur de commentaires."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"titre\": \"Cours Spring Boot\",\n  \"contenu\": \"Introduction à Spring Boot : configuration, injection de dépendances et premiers contrôleurs REST.\",\n  \"datePublication\": \"2026-11-12T09:00:00\",\n  \"auteurId\": 6,\n  \"auteurNom\": \"Donia Hichri\",\n  \"auteurRole\": \"PROF\",\n  \"nombreCommentaires\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "Modifier une publication",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Cours Spring Boot - mise a jour\",\n  \"contenu\": \"Contenu mis a jour par l'auteur.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationId}}"
+              ]
+            },
+            "description": "Réservé à l'auteur de la publication (un administrateur ne modifie pas le contenu d'autrui)."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"titre\": \"Cours Spring Boot\",\n  \"contenu\": \"Introduction à Spring Boot : configuration, injection de dépendances et premiers contrôleurs REST.\",\n  \"datePublication\": \"2026-11-12T09:00:00\",\n  \"auteurId\": 6,\n  \"auteurNom\": \"Donia Hichri\",\n  \"auteurRole\": \"PROF\",\n  \"nombreCommentaires\": 2\n}"
+            },
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Supprimer une publication",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationId}}"
+              ]
+            },
+            "description": "Réservé à l'auteur ou à l'administrateur. Supprime aussi les commentaires associés."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Publication supprimée\"\n}"
+            },
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ADMIN POST publication (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Tentative admin\",\n  \"contenu\": \"Un administrateur ne peut pas creer de publication.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/publications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications"
+              ]
+            },
+            "description": "Vérifie que l'administrateur ne peut pas créer de publication (refus au niveau sécurité)."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ÉTUDIANT modifie la publication d'un autre auteur (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Tentative etudiant\",\n  \"contenu\": \"Rayen ne peut pas modifier la publication de Donia.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationId}}"
+              ]
+            },
+            "description": "Vérifie qu'un étudiant ne peut pas modifier la publication d'un autre utilisateur."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – PROF modifie la publication d'un étudiant (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Tentative professeur\",\n  \"contenu\": \"Donia ne peut pas modifier la publication de Rayen.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationAutreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationAutreId}}"
+              ]
+            },
+            "description": "Vérifie qu'un professeur ne peut pas modifier la publication d'un étudiant."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ADMIN supprime une publication (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationAdminId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationAdminId}}"
+              ]
+            },
+            "description": "Vérifie que l'administrateur peut supprimer la publication d'un autre utilisateur."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Publication supprimée\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Commentaires",
+      "item": [
+        {
+          "name": "Ajouter un commentaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contenu\": \"Tres interessant, merci pour ce partage.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationAvecCommentaires}}/commentaires",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationAvecCommentaires}}",
+                "commentaires"
+              ]
+            },
+            "description": "Réservé à un étudiant ou un professeur connecté. La publication ciblée est définie par la variable publicationAvecCommentaires (3 dans la base actuelle, 2 après une initialisation vierge). Le compteur de la publication est mis à jour."
+          },
+          "response": [
+            {
+              "name": "Créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 5,\n  \"contenu\": \"Merci pour ces précisions.\",\n  \"dateCommentaire\": \"2026-11-18T10:30:00\",\n  \"auteurId\": 2,\n  \"auteurNom\": \"Rayen Saidi\",\n  \"auteurRole\": \"STUDENT\",\n  \"publicationId\": 3\n}"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Lister les commentaires",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationAvecCommentaires}}/commentaires",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationAvecCommentaires}}",
+                "commentaires"
+              ]
+            },
+            "description": "Commentaires de la publication définie par la variable publicationAvecCommentaires, triés du plus ancien au plus récent."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 3,\n    \"contenu\": \"Quelle est la date exacte de l'examen ?\",\n    \"dateCommentaire\": \"2026-11-14T10:00:00\",\n    \"auteurId\": 2,\n    \"auteurNom\": \"Rayen Saidi\",\n    \"auteurRole\": \"STUDENT\",\n    \"publicationId\": 3\n  },\n  {\n    \"id\": 4,\n    \"contenu\": \"La date sera publiée cette semaine.\",\n    \"dateCommentaire\": \"2026-11-14T11:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\",\n    \"publicationId\": 3\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Supprimer un commentaire",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/commentaires/{{commentaireId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "commentaires",
+                "{{commentaireId}}"
+              ]
+            },
+            "description": "Réservé à l'auteur du commentaire ou à l'administrateur."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Commentaire supprimé\"\n}"
+            },
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ADMIN POST commentaire (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contenu\": \"Un administrateur ne peut pas commenter.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/publications/{{publicationAvecCommentaires}}/commentaires",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publications",
+                "{{publicationAvecCommentaires}}",
+                "commentaires"
+              ]
+            },
+            "description": "Vérifie que l'administrateur ne peut pas commenter une publication (refus au niveau sécurité)."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ÉTUDIANT supprime le commentaire d'un autre auteur (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/commentaires/{{commentaireAutreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "commentaires",
+                "{{commentaireAutreId}}"
+              ]
+            },
+            "description": "Vérifie qu'un étudiant ne peut pas supprimer le commentaire d'un autre utilisateur."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ADMIN supprime un commentaire (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/commentaires/{{commentaireAdminId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "commentaires",
+                "{{commentaireAdminId}}"
+              ]
+            },
+            "description": "Vérifie que l'administrateur peut supprimer n'importe quel commentaire."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Commentaire supprimé\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Annonces",
+      "item": [
+        {
+          "name": "Créer une annonce",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Nouvelle annonce\",\n  \"contenu\": \"Contenu de l'annonce redige par un professeur.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "description": "Réservé au professeur connecté. L'annonce apparaît aussitôt dans le fil d'accueil des étudiants."
+          },
+          "response": [
+            {
+              "name": "Créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 3,\n  \"titre\": \"Réunion étudiants\",\n  \"contenu\": \"Une réunion avec les étudiants est prévue vendredi après les cours.\",\n  \"dateCreation\": \"2026-11-17T08:00:00\",\n  \"auteurId\": 6,\n  \"auteurNom\": \"Donia Hichri\",\n  \"auteurRole\": \"PROF\"\n}"
+            },
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Lister les annonces",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "description": "Annonces consultables par tous les rôles, triées de la plus récente à la plus ancienne."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 3,\n    \"titre\": \"Réunion étudiants\",\n    \"contenu\": \"Une réunion avec les étudiants est prévue vendredi après les cours.\",\n    \"dateCreation\": \"2026-11-17T08:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\"\n  },\n  {\n    \"id\": 2,\n    \"titre\": \"Soutenance projet SOA\",\n    \"contenu\": \"Les soutenances du projet SOA sont programmées la semaine prochaine.\",\n    \"dateCreation\": \"2026-11-16T08:00:00\",\n    \"auteurId\": 7,\n    \"auteurNom\": \"Mohamed Trabelsi\",\n    \"auteurRole\": \"PROF\"\n  },\n  {\n    \"id\": 1,\n    \"titre\": \"Rentrée académique\",\n    \"contenu\": \"La rentrée académique aura lieu lundi à 8 h dans l'amphithéâtre principal.\",\n    \"dateCreation\": \"2026-11-13T08:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Consulter une annonce",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "1"
+              ]
+            },
+            "description": "Renvoie une annonce avec le nom de son auteur."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"titre\": \"Rentrée académique\",\n  \"contenu\": \"La rentrée académique aura lieu lundi à 8 h dans l'amphithéâtre principal.\",\n  \"dateCreation\": \"2026-11-13T08:00:00\",\n  \"auteurId\": 6,\n  \"auteurNom\": \"Donia Hichri\",\n  \"auteurRole\": \"PROF\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Modifier une annonce",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Annonce modifiee\",\n  \"contenu\": \"Contenu mis a jour par le professeur auteur.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}"
+              ]
+            },
+            "description": "Réservé au professeur auteur de l'annonce."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 3,\n  \"titre\": \"Réunion étudiants\",\n  \"contenu\": \"Une réunion avec les étudiants est prévue vendredi après les cours.\",\n  \"dateCreation\": \"2026-11-17T08:00:00\",\n  \"auteurId\": 6,\n  \"auteurNom\": \"Donia Hichri\",\n  \"auteurRole\": \"PROF\"\n}"
+            },
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Supprimer une annonce",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}"
+              ]
+            },
+            "description": "Réservé au professeur auteur de l'annonce."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Annonce supprimée\"\n}"
+            },
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ÉTUDIANT POST annonce (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Tentative etudiant\",\n  \"contenu\": \"Un etudiant ne peut pas creer d'annonce.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "description": "Vérifie qu'un étudiant ne peut pas publier d'annonce."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – PROF modifie l'annonce d'un autre PROF (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Tentative autre auteur\",\n  \"contenu\": \"Donia ne peut pas modifier l'annonce de Mohamed.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceAutreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceAutreId}}"
+              ]
+            },
+            "description": "Vérifie qu'un professeur ne peut pas modifier l'annonce d'un autre professeur."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (auteur)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"erreur\": \"Action réservée à l'auteur\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ADMIN consulte les annonces (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "description": "Vérifie que l'administrateur peut consulter la liste des annonces."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 3,\n    \"titre\": \"Réunion étudiants\",\n    \"contenu\": \"Une réunion avec les étudiants est prévue vendredi après les cours.\",\n    \"dateCreation\": \"2026-11-17T08:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\"\n  },\n  {\n    \"id\": 2,\n    \"titre\": \"Soutenance projet SOA\",\n    \"contenu\": \"Les soutenances du projet SOA sont programmées la semaine prochaine.\",\n    \"dateCreation\": \"2026-11-16T08:00:00\",\n    \"auteurId\": 7,\n    \"auteurNom\": \"Mohamed Trabelsi\",\n    \"auteurRole\": \"PROF\"\n  },\n  {\n    \"id\": 1,\n    \"titre\": \"Rentrée académique\",\n    \"contenu\": \"La rentrée académique aura lieu lundi à 8 h dans l'amphithéâtre principal.\",\n    \"dateCreation\": \"2026-11-13T08:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ADMIN consulte une annonce (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceAutreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceAutreId}}"
+              ]
+            },
+            "description": "Vérifie que l'administrateur peut consulter une annonce."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"titre\": \"Soutenance projet SOA\",\n  \"contenu\": \"Les soutenances du projet SOA sont programmées la semaine prochaine.\",\n  \"dateCreation\": \"2026-11-16T08:00:00\",\n  \"auteurId\": 7,\n  \"auteurNom\": \"Mohamed Trabelsi\",\n  \"auteurRole\": \"PROF\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ADMIN POST annonce (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Tentative admin\",\n  \"contenu\": \"Un administrateur ne peut pas creer d'annonce.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "description": "Vérifie que l'administrateur ne peut pas publier d'annonce."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ÉTUDIANT consulte les annonces (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "description": "Vérifie qu'un étudiant peut consulter les annonces."
+          },
+          "response": [
+            {
+              "name": "Succès",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 3,\n    \"titre\": \"Réunion étudiants\",\n    \"contenu\": \"Une réunion avec les étudiants est prévue vendredi après les cours.\",\n    \"dateCreation\": \"2026-11-17T08:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\"\n  },\n  {\n    \"id\": 2,\n    \"titre\": \"Soutenance projet SOA\",\n    \"contenu\": \"Les soutenances du projet SOA sont programmées la semaine prochaine.\",\n    \"dateCreation\": \"2026-11-16T08:00:00\",\n    \"auteurId\": 7,\n    \"auteurNom\": \"Mohamed Trabelsi\",\n    \"auteurRole\": \"PROF\"\n  },\n  {\n    \"id\": 1,\n    \"titre\": \"Rentrée académique\",\n    \"contenu\": \"La rentrée académique aura lieu lundi à 8 h dans l'amphithéâtre principal.\",\n    \"dateCreation\": \"2026-11-13T08:00:00\",\n    \"auteurId\": 6,\n    \"auteurNom\": \"Donia Hichri\",\n    \"auteurRole\": \"PROF\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ÉTUDIANT PUT annonce (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Tentative etudiant\",\n  \"contenu\": \"Un etudiant ne peut pas modifier une annonce.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceAutreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceAutreId}}"
+              ]
+            },
+            "description": "Vérifie qu'un étudiant ne peut pas modifier une annonce."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Test de droits – ÉTUDIANT DELETE annonce (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceAutreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceAutreId}}"
+              ]
+            },
+            "description": "Vérifie qu'un étudiant ne peut pas supprimer une annonce."
+          },
+          "response": [
+            {
+              "name": "Accès refusé (rôle)",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json;charset=UTF-8"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

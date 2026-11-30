@@ -1,0 +1,15 @@
+$kind: http-request
+description: Creation d'un professeur par l'administrateur connecte.
+url: "{{baseUrl}}/api/admin/profs"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "fullName": "Nouveau Prof",
+      "email": "nouveau.prof@gmail.com",
+      "password": "Test@123"
+    }
+order: 1000

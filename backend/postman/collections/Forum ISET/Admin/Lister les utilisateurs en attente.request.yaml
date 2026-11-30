@@ -1,0 +1,9 @@
+$kind: http-request
+description: "Liste des comptes EN_ATTENTE. Valeurs acceptees : EN_ATTENTE, ACTIF, INACTIF, BANNI. Sans parametre, tous les comptes sont renvoyes."
+url: "{{baseUrl}}/api/admin/users?statut=EN_ATTENTE"
+method: GET
+headers:
+  Content-Type: application/json
+queryParams:
+  statut: EN_ATTENTE
+order: 2000

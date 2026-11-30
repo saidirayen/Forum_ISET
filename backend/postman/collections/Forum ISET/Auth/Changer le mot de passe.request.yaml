@@ -1,0 +1,14 @@
+$kind: http-request
+description: Changement du mot de passe de l'utilisateur connecte.
+url: "{{baseUrl}}/api/auth/password"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "oldPassword": "Test@123",
+      "newPassword": "Nouveau@123"
+    }
+order: 7000

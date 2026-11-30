@@ -1,0 +1,7 @@
+$kind: http-request
+description: "Suppression par l'auteur ou par un administrateur. La publication 1 appartient a Donia : se connecter avec Login professeur, ou avec Login admin. Retourne 200."
+url: "{{baseUrl}}/api/publications/1"
+method: DELETE
+headers:
+  Content-Type: application/json
+order: 5000

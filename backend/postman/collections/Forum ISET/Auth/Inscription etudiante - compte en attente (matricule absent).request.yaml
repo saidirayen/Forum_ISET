@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Matricule absent : la ligne est creee automatiquement et le compte est EN_ATTENTE."
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nom": "Inconnu",
+      "prenom": "Karim",
+      "matricule": "ISET99999",
+      "email": "karim@gmail.com",
+      "password": "Test@123"
+    }
+order: 6000

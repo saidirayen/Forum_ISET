@@ -1,0 +1,7 @@
+$kind: http-request
+description: Se connecter avec Login etudiant (Rayen). Retourne 200.
+url: "{{baseUrl}}/api/annonces"
+method: GET
+headers:
+  Content-Type: application/json
+order: 11000

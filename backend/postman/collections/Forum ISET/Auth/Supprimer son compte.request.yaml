@@ -1,0 +1,13 @@
+$kind: http-request
+description: Suppression de son propre compte. Executer cette requete avec un access token valide (avant le logout). Le mot de passe correspond a celui change ci-dessus.
+url: "{{baseUrl}}/api/auth/account"
+method: DELETE
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "password": "Nouveau@123"
+    }
+order: 9000

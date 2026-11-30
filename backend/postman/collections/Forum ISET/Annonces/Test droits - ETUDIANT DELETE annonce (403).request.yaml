@@ -1,0 +1,7 @@
+$kind: http-request
+description: Se connecter avec Login etudiant (Rayen). Retourne 403.
+url: "{{baseUrl}}/api/annonces/2"
+method: DELETE
+headers:
+  Content-Type: application/json
+order: 13000

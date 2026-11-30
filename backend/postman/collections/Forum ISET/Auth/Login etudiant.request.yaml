@@ -1,0 +1,14 @@
+$kind: http-request
+description: Connexion de l'etudiant Rayen (STUDENT). Retourne 200. A utiliser avant les tests publications, commentaires et lecture des annonces.
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "rayensaidi@gmail.com",
+      "password": "Test@123"
+    }
+order: 3000

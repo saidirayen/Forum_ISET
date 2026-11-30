@@ -1,0 +1,13 @@
+$kind: http-request
+description: Ajout d'un commentaire sur la publication 3 avec Login etudiant. Retourne 201.
+url: "{{baseUrl}}/api/publications/3/commentaires"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "contenu": "Tres interessant, merci pour ce partage."
+    }
+order: 1000

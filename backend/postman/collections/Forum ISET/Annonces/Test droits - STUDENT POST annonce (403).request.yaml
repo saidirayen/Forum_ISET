@@ -1,0 +1,14 @@
+$kind: http-request
+description: Se connecter avec rayensaidi@gmail.com / Test@123 avant d'envoyer cette requete. Retourne 403.
+url: "{{baseUrl}}/api/annonces"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Tentative etudiant",
+      "contenu": "Un etudiant ne peut pas creer d'annonce."
+    }
+order: 6000

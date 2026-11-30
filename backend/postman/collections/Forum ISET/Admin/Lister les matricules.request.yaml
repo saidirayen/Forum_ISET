@@ -1,0 +1,7 @@
+$kind: http-request
+description: Liste des matricules avec numero, email et etat d'utilisation.
+url: "{{baseUrl}}/api/admin/matricules"
+method: GET
+headers:
+  Content-Type: application/json
+order: 7000

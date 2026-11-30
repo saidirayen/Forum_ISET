@@ -1,0 +1,13 @@
+$kind: http-request
+description: "Rayen Saidi (id 2). Passage a INACTIF : le compte peut se reconnecter, la connexion le repasse a ACTIF."
+url: "{{baseUrl}}/api/admin/users/2/statut"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "statut": "INACTIF"
+    }
+order: 4000

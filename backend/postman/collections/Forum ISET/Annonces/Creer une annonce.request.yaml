@@ -1,0 +1,14 @@
+$kind: http-request
+description: Creation reservee au role PROF. Retourne 201. Se connecter avec donia@gmail.com / Test@123.
+url: "{{baseUrl}}/api/annonces"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Nouvelle annonce",
+      "contenu": "Contenu de l'annonce redige par un professeur."
+    }
+order: 1000

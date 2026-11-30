@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Inscription avec un matricule libre : le compte est EN_ATTENTE."
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nom": "Gharbi",
+      "prenom": "Sami",
+      "matricule": "ISET26005",
+      "email": "sami@gmail.com",
+      "password": "Test@123"
+    }
+order: 4000

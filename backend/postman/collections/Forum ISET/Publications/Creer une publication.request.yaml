@@ -1,0 +1,14 @@
+$kind: http-request
+description: Creation reservee aux roles STUDENT et PROF. Se connecter avec Login etudiant (Rayen) ou Login professeur (Donia). Retourne 201. Un ADMIN recoit 403 (voir le test de droits).
+url: "{{baseUrl}}/api/publications"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Nouvelle publication",
+      "contenu": "Contenu de la publication redige par un etudiant."
+    }
+order: 1000

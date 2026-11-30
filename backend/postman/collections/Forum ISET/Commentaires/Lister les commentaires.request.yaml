@@ -1,0 +1,7 @@
+$kind: http-request
+description: Commentaires de la publication 3, du plus ancien au plus recent. Retourne 200.
+url: "{{baseUrl}}/api/publications/3/commentaires"
+method: GET
+headers:
+  Content-Type: application/json
+order: 2000

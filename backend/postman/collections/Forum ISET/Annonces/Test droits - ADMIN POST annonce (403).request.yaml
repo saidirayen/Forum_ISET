@@ -1,0 +1,14 @@
+$kind: http-request
+description: Se connecter avec Login admin. Seul PROF peut creer une annonce. Retourne 403.
+url: "{{baseUrl}}/api/annonces"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titre": "Tentative admin",
+      "contenu": "Un administrateur ne peut pas creer d'annonce."
+    }
+order: 10000

@@ -1,0 +1,7 @@
+$kind: http-request
+description: Passe les comptes ACTIF (STUDENT et PROF) dont la derniere connexion est anterieure a forum.inactivite-jours (180 jours par defaut) au statut INACTIF. Avec les donnees de demonstration, seul Radhouen Ksouri est concerne.
+url: "{{baseUrl}}/api/admin/inactifs/desactiver"
+method: POST
+headers:
+  Content-Type: application/json
+order: 8000

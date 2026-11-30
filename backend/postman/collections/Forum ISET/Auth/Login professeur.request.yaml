@@ -1,0 +1,14 @@
+$kind: http-request
+description: Connexion du professeur Donia (PROF). Retourne 200. A utiliser avant les tests de creation, modification et suppression d'annonces.
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "donia@gmail.com",
+      "password": "Test@123"
+    }
+order: 2000

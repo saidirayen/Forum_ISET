@@ -1,0 +1,4 @@
+$kind: collection
+description: "Collection unique du projet Forum ISET. Chaque operation sensible est precedee de son login. Les requetes protegees utilisent Authorization: Bearer avec l'access token ; le refresh token sert a renouveler le couple de jetons via /api/auth/refresh. Comptes : admin@gmail.com/Admin@123, donia@gmail.com/Test@123 (PROF), rayensaidi@gmail.com/Test@123 (STUDENT). Cibles stables : publication 1 (Donia), publication 3 (Donia, commentaires 3 et 4), publication 4 (Rayen), annonce 2 (Mohamed), annonce 3 (Donia). La lecture des annonces est autorisee pour ADMIN, PROF et STUDENT."
+variables:
+  baseUrl: http://localhost:8081

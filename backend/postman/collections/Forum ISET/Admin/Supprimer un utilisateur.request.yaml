@@ -1,0 +1,7 @@
+$kind: http-request
+description: Suppression d'Ayoub Bachoual (id 4). Son matricule ISET26003 redevient libre.
+url: "{{baseUrl}}/api/admin/users/4"
+method: DELETE
+headers:
+  Content-Type: application/json
+order: 6000
