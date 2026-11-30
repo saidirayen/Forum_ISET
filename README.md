@@ -89,7 +89,7 @@ backend/
 | `controller/AuthController.java` | Routes `/api/auth/**` : register, login, refresh, logout, forgot-password, password, profile, account. |
 | `controller/MeController.java` | `GET /api/me` : renvoie le profil à partir du JWT. |
 | `controller/PublicationController.java` | CRUD publications et commentaires : l’identité vient du JWT via `Authentication`. |
-| `controller/AnnonceController.java` | CRUD annonces ; création/modification/suppression réservées aux `PROF`. |
+| `controller/AnnonceController.java` | CRUD annonces ; création/modification réservées aux `PROF`, suppression autorisée aux `PROF` et `ADMIN`. |
 | `controller/AdminController.java` | Routes `/api/admin/**` : statistiques, comptes, matricules, désactivation des inactifs (consommées par l’interface web). |
 | `controller/GlobalExceptionHandler.java` | Traduit les erreurs métier/validation/auth en JSON `{ "erreur": ... }`. |
 | `dao/*.java` | Accès JPA : `UserDao`, `RefreshTokenDao`, `PublicationDao`, `CommentaireDao`, `AnnonceDao`, `MatriculeDao`. |
@@ -123,7 +123,7 @@ frontend/mobile/
     navigation/   RootNavigator.js
     screens/      LoginScreen.js  ForgotPasswordScreen.js  RegisterScreen.js
                   PublicationsScreen.js  PublicationDetailsScreen.js
-                  AnnoncesScreen.js  ProfilScreen.js
+                  AnnoncesScreen.js  ProfilScreen.js  AdminHomeScreen.js
     components/   AddPublication.js  EditPublication.js  PublicationList.js
                   AddAnnonce.js  EditAnnonce.js  AnnonceList.js
 ```
@@ -136,12 +136,13 @@ frontend/mobile/
 | `src/api/authService.js` | `register`, `login`, `fetchMe`, `logout`, `changerMotDePasse`, `motDePasseOublie` ; persistance des jetons dans SecureStore et du profil dans AsyncStorage. |
 | `src/api/publicationService.js`, `annonceService.js` | Appels CRUD métier via `api`. |
 | `src/context/AuthContext.js` | `user`, `loading`, `login`, `logout`, restauration via `GET /me`, purge si le refresh échoue. |
-| `src/navigation/RootNavigator.js` | Navigation unique : stack conditionnelle et onglets intégrés `Publications / Annonces / Profil`. |
+| `src/navigation/RootNavigator.js` | Navigation unique : `ADMIN` affiche `AdminHomeScreen`, tandis que `STUDENT` et `PROF` accèdent aux onglets `Publications / Annonces / Profil` et aux détails. |
 | `src/screens/LoginScreen.js` | Formulaire contrôlé, erreurs 401/403 (compte en attente ou banni), liens « Mot de passe oublié ? » et « Créer un compte ». |
 | `src/screens/ForgotPasswordScreen.js` | Email + nouveau mot de passe + confirmation, validation frontend. |
 | `src/screens/RegisterScreen.js` | Inscription étudiante (nom, prénom, matricule, email, mot de passe) ; retour au login avec le message « Compte créé. En attente d’autorisation de l’administrateur. ». |
 | `src/screens/PublicationsScreen.js`, `PublicationDetailsScreen.js` | Liste, CRUD et commentaires avec contrôle auteur. |
 | `src/screens/AnnoncesScreen.js`, `ProfilScreen.js` | Annonces selon rôle, changement de mot de passe, déconnexion. |
+| `src/screens/AdminHomeScreen.js` | Écran mobile réservé à l’administrateur : identité du compte, accès/renvoi vers l’interface web d’administration et déconnexion. |
 | `src/components/AddPublication.js`, `EditPublication.js`, `PublicationList.js`, `AddAnnonce.js`, `EditAnnonce.js`, `AnnonceList.js` | Formulaires contrôlés et `FlatList` réutilisables (publications et annonces), sur le même modèle. |
 
 ### `frontend/web/` — React (interface administrateur)
@@ -214,7 +215,7 @@ L’interface web utilise les mêmes jetons JWT que le mobile, stockés dans `lo
 
 - `STUDENT` : publier, commenter, lire les annonces.
 - `PROF` : mêmes droits plus création/modification/suppression de ses annonces.
-- `ADMIN` : aucune interface mobile ; il utilise l’interface web (`frontend/web/`) pour `/api/admin/**` et la modération.
+- `ADMIN` : écran mobile dédié `AdminHomeScreen` avec renvoi vers l’interface web (`frontend/web/`) pour `/api/admin/**`, la gestion des comptes, matricules, statistiques et la modération.
 
 Les contrôles d’affichage sont dans les écrans ; l’autorisation réelle est vérifiée côté serveur à chaque requête.
 
@@ -226,4 +227,3 @@ cd backend && mvn -o -DskipTests compile
 ```
 
 Pour observer le renouvellement automatique : connecte-toi, attends **60 secondes**, puis recharge une liste (par exemple les publications). Une seule requête `POST /api/auth/refresh` doit être envoyée, même si plusieurs appels échouent en même temps.
-"# Forum_ISET" 
