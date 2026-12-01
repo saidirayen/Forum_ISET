@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b3c6f9a2-1d4e-4c7b-9a8f-2e5d6c7b8a90",
     "name": "Forum ISET",
-    "description": "Collection complète du projet Forum ISET (backend Spring Boot sur http://localhost:8081, frontend Expo sur http://localhost:8082). Chaque opération sensible est précédée de son login : les requêtes protégées utilisent Authorization: Bearer avec l'access token renvoyé par /api/auth/login ; le renouvellement se fait avec /api/auth/refresh. Comptes : admin@gmail.com/Admin@123 (ADMIN), donia@gmail.com/Test@123 (PROF), rayensaidi@gmail.com/Test@123 (STUDENT). Couverture : authentification JWT, profil, administration (statistiques, création de professeurs, gestion des comptes hors ADMIN, CRUD des matricules, désactivation des comptes inactifs), publications, commentaires et annonces. Inscription : tout matricule saisi est accepté (créé s'il n'existe pas) => compte EN_ATTENTE avec message d'attente ; seul un matricule déjà utilisé est refusé.",
+    "description": "Collection complète du projet Forum ISET (backend Spring Boot sur http://localhost:8081, frontend Expo sur http://localhost:8082). Chaque opération sensible est précédée de son login : les requêtes protégées utilisent Authorization: Bearer avec l'access token renvoyé par /api/auth/login ; le renouvellement se fait avec /api/auth/refresh. Comptes : admin@gmail.com/Admin@123 (ADMIN), donia@gmail.com/Test@123 (PROF), rayensaidi@gmail.com/Test@123 (STUDENT). Couverture : authentification JWT, profil, administration (statistiques, création de professeurs, gestion des comptes hors ADMIN, CRUD des matricules, désactivation des comptes inactifs), publications, commentaires et annonces. Inscription : le couple matricule/email doit exister dans la table matricules => compte EN_ATTENTE avec message d'attente ; matricule inconnu, email non associé ou matricule déjà utilisé sont refusés.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -276,7 +276,7 @@
                 "register"
               ]
             },
-            "description": "Inscription avec un matricule libre : le compte est créé au statut EN_ATTENTE. Le frontend revient au login avec « Compte créé. En attente d’autorisation de l’administrateur. »."
+            "description": "Inscription avec un matricule existant et son email associé (ISET26005 / sami@gmail.com) : le compte est créé au statut EN_ATTENTE. Le frontend revient au login avec « Compte créé. En attente d’autorisation de l’administrateur. »."
           },
           "response": [
             {
@@ -305,12 +305,12 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"erreur\": \"Matricule déjà utilisé\"\n}"
+              "body": "{\n  \"erreur\": \"Ce matricule est déjà associé à un compte\"\n}"
             }
           ]
         },
         {
-          "name": "Inscription étudiante – email libre",
+          "name": "Inscription étudiante – email non associé (refus)",
           "request": {
             "method": "POST",
             "header": [
@@ -339,13 +339,13 @@
                 "register"
               ]
             },
-            "description": "Aucun contrôle de correspondance : l'email saisi est accepté même s'il diffère de celui enregistré sur le matricule."
+            "description": "L'email doit être celui associé au matricule : ici le refus est 400 « L'email ne correspond pas au matricule »."
           },
           "response": [
             {
-              "name": "Compte en attente",
-              "status": "Created",
-              "code": 201,
+              "name": "Email non associé",
+              "status": "Bad Request",
+              "code": 400,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -354,12 +354,12 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": 9,\n  \"fullName\": \"Yasmine Mejri\",\n  \"email\": \"autre@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET26006\",\n  \"statut\": \"EN_ATTENTE\",\n  \"derniereConnexion\": null\n}"
+              "body": "{\n  \"erreur\": \"L'email ne correspond pas au matricule\"\n}"
             }
           ]
         },
         {
-          "name": "Inscription étudiante – matricule absent",
+          "name": "Inscription étudiante – matricule inconnu (refus)",
           "request": {
             "method": "POST",
             "header": [
@@ -388,13 +388,13 @@
                 "register"
               ]
             },
-            "description": "Le matricule n'existe pas encore : il est créé automatiquement et le compte est EN_ATTENTE."
+            "description": "Le matricule n'existe pas dans la table matricules : refus 400 « Matricule inconnu ». Aucune ligne n'est créée."
           },
           "response": [
             {
-              "name": "Compte en attente",
-              "status": "Created",
-              "code": 201,
+              "name": "Matricule inconnu",
+              "status": "Bad Request",
+              "code": 400,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -403,7 +403,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": 10,\n  \"fullName\": \"Karim Inconnu\",\n  \"email\": \"karim@gmail.com\",\n  \"role\": \"STUDENT\",\n  \"matricule\": \"ISET99999\",\n  \"statut\": \"EN_ATTENTE\",\n  \"derniereConnexion\": null\n}"
+              "body": "{\n  \"erreur\": \"Matricule inconnu\"\n}"
             }
           ]
         },
@@ -786,7 +786,7 @@
                 }
               ],
               "cookie": [],
-              "body": "[\n  {\n    \"id\": 9,\n    \"fullName\": \"Yasmine Dupont\",\n    \"email\": \"yasmine@gmail.com\",\n    \"role\": \"STUDENT\",\n    \"matricule\": \"ISET26006\",\n    \"statut\": \"EN_ATTENTE\",\n    \"derniereConnexion\": null\n  },\n  {\n    \"id\": 10,\n    \"fullName\": \"Karim Inconnu\",\n    \"email\": \"karim@gmail.com\",\n    \"role\": \"STUDENT\",\n    \"matricule\": null,\n    \"statut\": \"EN_ATTENTE\",\n    \"derniereConnexion\": null\n  }\n]"
+              "body": "[\n  {\n    \"id\": 9,\n    \"fullName\": \"Yasmine Dupont\",\n    \"email\": \"yasmine@gmail.com\",\n    \"role\": \"STUDENT\",\n    \"matricule\": \"ISET26006\",\n    \"statut\": \"EN_ATTENTE\",\n    \"derniereConnexion\": null\n  }\n]"
             },
             {
               "name": "Accès refusé (rôle)",

@@ -1,5 +1,5 @@
 $kind: http-request
-description: "Matricule libre : le compte est EN_ATTENTE."
+description: "Matricule existant (ISET26006 / yasmine@gmail.com) : le compte est EN_ATTENTE."
 url: "{{baseUrl}}/api/auth/register"
 method: POST
 headers:

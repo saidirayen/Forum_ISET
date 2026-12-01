@@ -48,6 +48,9 @@ export default function RegisterScreen({ navigation }) {
     >
       <Text style={styles.title}>Créer un compte</Text>
       <Text style={styles.subtitle}>L’inscription est réservée aux étudiants</Text>
+      <Text style={styles.hint}>
+        Utilisez un matricule existant et l’email associé enregistré par l’administrateur.
+      </Text>
       <TextInput
         style={styles.input}
         placeholder="Nom"
@@ -121,6 +124,7 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 28, fontWeight: "bold", textAlign: "center", color: "#0D47A1", marginBottom: 4 },
   subtitle: { fontSize: 15, textAlign: "center", color: "#64748B", marginBottom: 20 },
+  hint: { fontSize: 13, textAlign: "center", color: "#1565C0", marginBottom: 10 },
   input: {
     borderWidth: 1,
     borderColor: "#DCE6F1",

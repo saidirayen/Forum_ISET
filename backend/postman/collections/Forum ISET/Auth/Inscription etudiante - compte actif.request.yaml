@@ -1,5 +1,5 @@
 $kind: http-request
-description: "Inscription avec un matricule libre : le compte est EN_ATTENTE."
+description: "Inscription avec un matricule existant et son email associe (ISET26005 / sami@gmail.com) : le compte est EN_ATTENTE."
 url: "{{baseUrl}}/api/auth/register"
 method: POST
 headers:

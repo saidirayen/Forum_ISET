@@ -52,12 +52,11 @@ public class UserService {
         String email = normaliserEmail(request.email());
         verifierEmailLibre(email);
 
-        Matricule matricule = matriculeDao.findByNumero(numero).orElseGet(() -> {
-            Matricule nouveau = new Matricule();
-            nouveau.setNumero(numero);
-            nouveau.setEmail(email);
-            return nouveau;
-        });
+        Matricule matricule = matriculeDao.findByNumero(numero)
+                .orElseThrow(() -> new IllegalArgumentException("Matricule inconnu"));
+        if (!email.equalsIgnoreCase(matricule.getEmail())) {
+            throw new IllegalArgumentException("L'email ne correspond pas au matricule");
+        }
         if (matricule.isUtilise()) {
             throw new IllegalArgumentException("Ce matricule est déjà associé à un compte");
         }

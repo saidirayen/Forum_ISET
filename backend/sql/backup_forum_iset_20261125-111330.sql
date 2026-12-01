@@ -85,13 +85,12 @@ DROP TABLE IF EXISTS `matricules`;
 CREATE TABLE `matricules` (
   `id` int NOT NULL AUTO_INCREMENT,
   `numero` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nom` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `prenom` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `utilise` bit(1) NOT NULL DEFAULT b'0',
   `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `utilise` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_matricules_numero` (`numero`)
-) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  UNIQUE KEY `uk_matricules_numero` (`numero`),
+  UNIQUE KEY `uk_matricules_email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -100,7 +99,7 @@ CREATE TABLE `matricules` (
 
 LOCK TABLES `matricules` WRITE;
 /*!40000 ALTER TABLE `matricules` DISABLE KEYS */;
-INSERT INTO `matricules` VALUES (1,'ISET26001','Saidi','Rayen',_binary '',''),(2,'ISET26002','Ben Ali','Amine',_binary '',''),(3,'ISET26003','Bachoual','Ayoub',_binary '',''),(4,'ISET26004','Ksouri','Radhouen',_binary '',''),(5,'ISET26005','Gharbi','Sami',_binary '',''),(6,'ISET26006','Mejri','Yasmine',_binary '',''),(7,'ISET26007','Trabelsi','Nour',_binary '',''),(8,'ISET26008','Jlassi','Mohamed Aziz',_binary '\0',''),(9,'ISET26009','Hamdi','Ines',_binary '\0',''),(10,'ISET26010','Chaâbane','Oussama',_binary '\0',''),(11,'ISET26011','Ben Salah','Sarra',_binary '\0',''),(12,'ISET26012','Dridi','Wassim',_binary '\0',''),(13,'ISET26013','Mabrouk','Eya',_binary '\0',''),(14,'ISET26014','Ayari','Khalil',_binary '\0',''),(15,'ISET26015','Zouari','Maryem',_binary '\0',''),(16,'ISET26016','Belhadj','Firas',_binary '\0',''),(17,'ISET26017','Gharsallah','Rim',_binary '\0',''),(18,'ISET26018','Kacem','Hédi',_binary '\0',''),(19,'ISET26019','Bouazizi','Lina',_binary '\0',''),(20,'ISET26020','Ferchichi','Anis',_binary '\0',''),(21,'ISET99999','Inconnu','Karim',_binary '','');
+INSERT INTO `matricules` VALUES (1,'ISET26001','rayensaidi@gmail.com',b'1'),(2,'ISET26002','amine@gmail.com',b'1'),(3,'ISET26003','ayoub@gmail.com',b'1'),(4,'ISET26004','radhouen@gmail.com',b'1'),(5,'ISET26005','sami@gmail.com',b'1'),(6,'ISET26006','yasmine@gmail.com',b'1'),(7,'ISET26007','nour@gmail.com',b'1'),(8,'ISET26008','aziz@gmail.com',b'0'),(9,'ISET26009','ines@gmail.com',b'0'),(10,'ISET26010','oussama@gmail.com',b'0'),(11,'ISET26011','sarra@gmail.com',b'0'),(12,'ISET26012','wassim@gmail.com',b'0'),(13,'ISET26013','eya@gmail.com',b'0'),(14,'ISET26014','khalil@gmail.com',b'0'),(15,'ISET26015','maryem@gmail.com',b'0'),(16,'ISET26016','firas@gmail.com',b'0'),(17,'ISET26017','rim@gmail.com',b'0'),(18,'ISET26018','hedi@gmail.com',b'0'),(19,'ISET26019','lina@gmail.com',b'0'),(20,'ISET26020','anis@gmail.com',b'0')
 /*!40000 ALTER TABLE `matricules` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -162,7 +161,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES ('ADMIN',1,'2026-11-25 09:09:39.854970','admin@gmail.com','Admin','$2a$10$hL86SUDb.vd7Q7NYFuWTo.osuNYsTWy897rd4oiAM2e4vWaeiwGvy','ACTIF',NULL),('STUDENT',2,'2026-11-25 09:12:00.612431','rayensaidi@gmail.com','Rayen Saidi','$2a$10$jtVOAhYk6EofBcZfwuYYw.5LcSkn9KNnXH18AqOuhoijcjOKHAI86','ACTIF',1),('STUDENT',3,'2026-11-05 09:24:30.803264','amine@gmail.com','Amine Ben Ali','$2a$10$r5GSV2vX5jZ5OuOdST4yXeQWNIQ.gaKkwwF5RodAIB9JAMQ.hJqra','ACTIF',2),('STUDENT',4,'2026-11-05 09:24:30.803264','ayoub@gmail.com','Ayoub Bachoual','$2a$10$jw1qp2yXHYtqLsuuQCmvKezweBzYvyz0fVAWzuMl4C0.ZT6qUqwwW','BANNI',3),('STUDENT',5,'2025-10-01 09:24:30.803264','radhouen@gmail.com','Radhouen Ksouri','$2a$10$Qu9sspwkGUAGkxL2ASr8x.6j9eFQ51asEy5eWWOZQT41eqzvB1wFy','INACTIF',4),('PROF',6,'2026-11-24 08:35:38.932917','donia@gmail.com','Donia Hichri','$2a$10$Cz1l6Ty8YRxi5NXB15D9fuKTrQ0GdRaoMpho2EFVtMzO6DIVdigIC','ACTIF',NULL),('PROF',7,'2026-11-05 09:24:31.537542','mohamed@gmail.com','Mohamed Trabelsi','$2a$10$FU/3/1hYCbJ5pGhQyFitlOlzjIqrh5sTQ/9fjl0NRFIo.15C90Lr2','ACTIF',NULL),('STUDENT',8,'2026-11-05 09:58:31.247302','sami@gmail.com','Sami Gharbi','$2a$10$T6E4Z5.l0iP2S/fxatRRUu7bD47XAxMZIUvEyLwChQz/VC2J4gbpC','ACTIF',5),('STUDENT',9,'2026-11-05 10:01:27.933259','yasmine@gmail.com','Yasmine Dupont','$2a$10$nZ5sYg6kc/uyAwuPfQaKbee3wnJxARH94o.AZigN1up8TXjp1e/8e','EN_ATTENTE',6),('STUDENT',10,'2026-11-05 10:03:48.220235','karim@gmail.com','Karim Inconnu','$2a$10$ALoZt5rXGm1NSOIC.zOFgeIn5eS2uHbJ29QFPGVK0Zw8zWDz/qjSa','EN_ATTENTE',21),('STUDENT',14,'2026-11-25 09:08:02.226723','nour@gmail.com','Nour Trabelsi','$2a$10$7jxJ0puoBqGqc.VF/TTOQ.wybrZc68OUPZzLe6nhtqotyhR..x5OW','ACTIF',7);
+INSERT INTO `users` VALUES ('ADMIN',1,'2026-11-25 09:09:39.854970','admin@gmail.com','Admin','$2a$10$hL86SUDb.vd7Q7NYFuWTo.osuNYsTWy897rd4oiAM2e4vWaeiwGvy','ACTIF',NULL),('STUDENT',2,'2026-11-25 09:12:00.612431','rayensaidi@gmail.com','Rayen Saidi','$2a$10$jtVOAhYk6EofBcZfwuYYw.5LcSkn9KNnXH18AqOuhoijcjOKHAI86','ACTIF',1),('STUDENT',3,'2026-11-05 09:24:30.803264','amine@gmail.com','Amine Ben Ali','$2a$10$r5GSV2vX5jZ5OuOdST4yXeQWNIQ.gaKkwwF5RodAIB9JAMQ.hJqra','ACTIF',2),('STUDENT',4,'2026-11-05 09:24:30.803264','ayoub@gmail.com','Ayoub Bachoual','$2a$10$jw1qp2yXHYtqLsuuQCmvKezweBzYvyz0fVAWzuMl4C0.ZT6qUqwwW','BANNI',3),('STUDENT',5,'2025-10-01 09:24:30.803264','radhouen@gmail.com','Radhouen Ksouri','$2a$10$Qu9sspwkGUAGkxL2ASr8x.6j9eFQ51asEy5eWWOZQT41eqzvB1wFy','INACTIF',4),('PROF',6,'2026-11-24 08:35:38.932917','donia@gmail.com','Donia Hichri','$2a$10$Cz1l6Ty8YRxi5NXB15D9fuKTrQ0GdRaoMpho2EFVtMzO6DIVdigIC','ACTIF',NULL),('PROF',7,'2026-11-05 09:24:31.537542','mohamed@gmail.com','Mohamed Trabelsi','$2a$10$FU/3/1hYCbJ5pGhQyFitlOlzjIqrh5sTQ/9fjl0NRFIo.15C90Lr2','ACTIF',NULL),('STUDENT',8,'2026-11-05 09:58:31.247302','sami@gmail.com','Sami Gharbi','$2a$10$T6E4Z5.l0iP2S/fxatRRUu7bD47XAxMZIUvEyLwChQz/VC2J4gbpC','ACTIF',5),('STUDENT',9,'2026-11-05 10:01:27.933259','yasmine@gmail.com','Yasmine Dupont','$2a$10$nZ5sYg6kc/uyAwuPfQaKbee3wnJxARH94o.AZigN1up8TXjp1e/8e','EN_ATTENTE',6),('STUDENT',14,'2026-11-25 09:08:02.226723','nour@gmail.com','Nour Trabelsi','$2a$10$7jxJ0puoBqGqc.VF/TTOQ.wybrZc68OUPZzLe6nhtqotyhR..x5OW','ACTIF',7);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

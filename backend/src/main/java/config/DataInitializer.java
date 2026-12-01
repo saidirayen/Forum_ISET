@@ -43,9 +43,43 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        creerMatricules();
         creerComptes();
         creerPublications();
         creerAnnonces();
+    }
+
+    private void creerMatricules() {
+        creerMatricule("ISET26001", "rayensaidi@gmail.com");
+        creerMatricule("ISET26002", "amine@gmail.com");
+        creerMatricule("ISET26003", "ayoub@gmail.com");
+        creerMatricule("ISET26004", "radhouen@gmail.com");
+        creerMatricule("ISET26005", "sami@gmail.com");
+        creerMatricule("ISET26006", "yasmine@gmail.com");
+        creerMatricule("ISET26007", "nour@gmail.com");
+        creerMatricule("ISET26008", "aziz@gmail.com");
+        creerMatricule("ISET26009", "ines@gmail.com");
+        creerMatricule("ISET26010", "oussama@gmail.com");
+        creerMatricule("ISET26011", "sarra@gmail.com");
+        creerMatricule("ISET26012", "wassim@gmail.com");
+        creerMatricule("ISET26013", "eya@gmail.com");
+        creerMatricule("ISET26014", "khalil@gmail.com");
+        creerMatricule("ISET26015", "maryem@gmail.com");
+        creerMatricule("ISET26016", "firas@gmail.com");
+        creerMatricule("ISET26017", "rim@gmail.com");
+        creerMatricule("ISET26018", "hedi@gmail.com");
+        creerMatricule("ISET26019", "lina@gmail.com");
+        creerMatricule("ISET26020", "anis@gmail.com");
+    }
+
+    private void creerMatricule(String numero, String email) {
+        Matricule matricule = matriculeDao.findByNumero(numero).orElseGet(() -> {
+            Matricule nouveau = new Matricule();
+            nouveau.setNumero(numero);
+            return nouveau;
+        });
+        matricule.setEmail(email);
+        matriculeDao.save(matricule);
     }
 
     private void creerComptes() {
@@ -76,7 +110,8 @@ public class DataInitializer implements CommandLineRunner {
         if (userDao.existsByEmail(email)) {
             return;
         }
-        Matricule matricule = matriculeDao.findByNumero(numero).orElseGet(() -> { Matricule nouveau = new Matricule(); nouveau.setNumero(numero); nouveau.setEmail(email); return nouveau; });
+        Matricule matricule = matriculeDao.findByNumero(numero)
+                .orElseThrow(() -> new IllegalStateException("Matricule de démonstration introuvable : " + numero));
         matricule.setUtilise(true);
         matriculeDao.save(matricule);
 

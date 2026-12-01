@@ -153,6 +153,7 @@ const styles = StyleSheet.create({
   content: { color: "#1E293B", lineHeight: 22, fontSize: 15 },
   heading: { fontSize: 18, fontWeight: "bold", marginBottom: 14, color: "#1E293B" },
   error: { color: "#0D47A1", marginBottom: 10 },
+  commentsList: { flex: 1 },
   list: { paddingBottom: 12 },
   emptyText: { color: "#64748B", textAlign: "left", paddingVertical: 16 },
   comment: {
@@ -181,13 +182,12 @@ const styles = StyleSheet.create({
   },
   sendButton: {
     backgroundColor: "#1565C0",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 10,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: "center",
     justifyContent: "center"
   },
-  sendButtonText: { color: "#FFFFFF", fontWeight: "600", fontSize: 15 },
   deleteButton: {
     alignSelf: "flex-end",
     paddingVertical: 6,

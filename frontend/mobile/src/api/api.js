@@ -3,8 +3,8 @@ import * as SecureStore from "expo-secure-store";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const api = axios.create({
-  baseURL: "http://192.168.1.4:8081/api",  
-  //baseURL: "http://172.16.20.77:8081/api",
+  //baseURL: "http://192.168.1.4:8081/api",
+  baseURL: "http://172.16.20.77:8081/api",
   timeout: 10000
 });
 

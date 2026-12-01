@@ -1,5 +1,5 @@
 $kind: http-request
-description: "Matricule absent : la ligne est creee automatiquement et le compte est EN_ATTENTE."
+description: "Matricule absent du referentiel : refus 400 « Matricule inconnu », aucune ligne n'est creee."
 url: "{{baseUrl}}/api/auth/register"
 method: POST
 headers:

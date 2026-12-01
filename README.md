@@ -105,7 +105,7 @@ backend/
 | `service/RefreshTokenService.java` | Émet, stocke, fait tourner et révoque les refresh tokens (rotation à chaque renouvellement). |
 | `service/PublicationService.java` | Logique métier publications/commentaires et contrôle de l’auteur. |
 | `service/AnnonceService.java` | Logique métier annonces et contrôle de l’auteur. |
-| `service/MatriculeService.java` | Gestion des matricules des étudiants (sans référentiel préalable). |
+| `service/MatriculeService.java` | Référentiel des matricules en base : création, modification et suppression par l’administrateur ; sert à valider le couple matricule/email à l’inscription. |
 | `service/StatistiquesService.java` | Agrégation des compteurs pour l’administration. |
 | `dto/AuthResponse.java`, `AuthTokens.java`, `RefreshTokenRequest.java` | Contrat JSON des jetons et du renouvellement. |
 | `dto/LoginRequest.java`, `RegisterRequest.java`, `ForgotPasswordRequest.java`, `ChangePasswordRequest.java`, `ProfileRequest.java`, `DeleteAccountRequest.java`, `CreateProfRequest.java`, `StatutRequest.java` | Corps des requêtes avec validation Bean Validation. |
@@ -130,7 +130,7 @@ frontend/mobile/
 
 | Fichier / groupe | Rôle |
 |---|---|
-| `App.js`, `index.js`, `app.json`, `package.json` | Racine Expo, `SafeAreaProvider`, `AuthProvider`, configuration et dépendances. |
+| `App.js`, `index.js`, `app.json`, `package.json` | Racine Expo, `AuthProvider`, `RootNavigator`, configuration et dépendances. |
 | `assets/` | Logo FI et icônes. |
 | `src/api/api.js` | Instance Axios, intercepteur `Authorization: Bearer`, refresh sur 401 avec `_retry`, `refreshEnCours` mutualisé, purge des jetons. |
 | `src/api/authService.js` | `register`, `login`, `fetchMe`, `logout`, `changerMotDePasse`, `motDePasseOublie` ; persistance des jetons dans SecureStore et du profil dans AsyncStorage. |
@@ -139,7 +139,7 @@ frontend/mobile/
 | `src/navigation/RootNavigator.js` | Navigation unique : `ADMIN` affiche `AdminHomeScreen`, tandis que `STUDENT` et `PROF` accèdent aux onglets `Publications / Annonces / Profil` et aux détails. |
 | `src/screens/LoginScreen.js` | Formulaire contrôlé, erreurs 401/403 (compte en attente ou banni), liens « Mot de passe oublié ? » et « Créer un compte ». |
 | `src/screens/ForgotPasswordScreen.js` | Email + nouveau mot de passe + confirmation, validation frontend. |
-| `src/screens/RegisterScreen.js` | Inscription étudiante (nom, prénom, matricule, email, mot de passe) ; retour au login avec le message « Compte créé. En attente d’autorisation de l’administrateur. ». |
+| `src/screens/RegisterScreen.js` | Inscription étudiante (nom, prénom, matricule, email, mot de passe) avec rappel d’utiliser un matricule existant et son email associé ; retour au login avec le message « Compte créé. En attente d’autorisation de l’administrateur. ». |
 | `src/screens/PublicationsScreen.js`, `PublicationDetailsScreen.js` | Liste, CRUD et commentaires avec contrôle auteur. |
 | `src/screens/AnnoncesScreen.js`, `ProfilScreen.js` | Annonces selon rôle, changement de mot de passe, déconnexion. |
 | `src/screens/AdminHomeScreen.js` | Écran mobile réservé à l’administrateur : identité du compte, accès/renvoi vers l’interface web d’administration et déconnexion. |
@@ -175,7 +175,8 @@ L’interface web utilise les mêmes jetons JWT que le mobile, stockés dans `lo
 
 ## Inscription et statuts
 
-- `POST /api/auth/register` crée un compte `STUDENT` à partir du **matricule saisi** (créé automatiquement s’il n’existe pas). Aucun contrôle de référentiel préalable ni de correspondance email ; aucun token n’est émis à l’inscription.
+- `POST /api/auth/register` vérifie le **couple matricule/email dans la table `matricules`** : le matricule doit exister, l’email saisi doit être celui enregistré et le matricule ne doit pas déjà être utilisé. Aucun matricule n’est créé à l’inscription ; aucun token n’est émis.
+- Les refus sont renvoyés au format `{"erreur": "..."}` : « Matricule inconnu », « L'email ne correspond pas au matricule » ou « Ce matricule est déjà associé à un compte ». Le référentiel est alimenté par l’administrateur dans l’interface web (`frontend/web`, onglet Comptes → Matricules).
 - Le compte créé est `EN_ATTENTE` : l’application mobile revient au login avec « Compte créé. En attente d’autorisation de l’administrateur. » jusqu’à validation par l’administrateur.
 - L’administrateur autorise le compte depuis `frontend/web` (`PUT /api/admin/users/{id}/statut` avec `ACTIF`).
 - Un compte `BANNI` affiche l’indice « Compte banni » au login ; un compte `INACTIF` redevient `ACTIF` automatiquement à la connexion.
@@ -209,12 +210,12 @@ L’interface web utilise les mêmes jetons JWT que le mobile, stockés dans `lo
 
 ## Navigation
 
-`App.js` monte `AuthProvider` puis un **seul `RootNavigator`**. Pendant la restauration : spinner. Sans utilisateur : `Login` + `ForgotPassword` + `Register`. Avec utilisateur : onglets intégrés **Publications / Annonces / Profil** et écran `PublicationDetails`. Les onglets sont déclarés dans `RootNavigator.js` via `createBottomTabNavigator()`.
+`App.js` monte `AuthProvider` puis un **seul `RootNavigator`**. Pendant la restauration : spinner. Sans utilisateur : `Login` + `ForgotPassword` + `Register`. Avec utilisateur `ADMIN` : uniquement `AdminHomeScreen`. Avec utilisateur `STUDENT` ou `PROF` : onglets intégrés **Publications / Annonces / Profil** et écran `PublicationDetails`. Les onglets sont déclarés dans `RootNavigator.js` via `createBottomTabNavigator()`.
 
 ## Rôles
 
 - `STUDENT` : publier, commenter, lire les annonces.
-- `PROF` : mêmes droits plus création/modification/suppression de ses annonces.
+- `PROF` : mêmes onglets que `STUDENT`, plus création/modification de ses annonces ; la suppression d’annonce est autorisée à `PROF` et `ADMIN`.
 - `ADMIN` : écran mobile dédié `AdminHomeScreen` avec renvoi vers l’interface web (`frontend/web/`) pour `/api/admin/**`, la gestion des comptes, matricules, statistiques et la modération.
 
 Les contrôles d’affichage sont dans les écrans ; l’autorisation réelle est vérifiée côté serveur à chaque requête.
